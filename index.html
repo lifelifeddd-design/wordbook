@@ -289,36 +289,95 @@ function load() {
   words = withPhonetics(SEED);
 }
 function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); }
+const IS_APPLE_TOUCH = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  || window.navigator.standalone === true;
+let speakRun = 0;
+
+function englishVoice(synth) {
+  const voices = synth.getVoices();
+  const names = ["Samantha", "Ava", "Allison", "Google US English", "Daniel", "Karen", "Moira", "Alex"];
+  return names.map((name) => voices.find((voice) => voice.name.indexOf(name) >= 0 && /^en/i.test(voice.lang))).find(Boolean)
+    || voices.find((voice) => /^en[-_]US/i.test(voice.lang))
+    || voices.find((voice) => /^en/i.test(voice.lang))
+    || null;
+}
+function makeUtterance(text, synth) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.95;
+  utter.volume = 1;
+  const voice = englishVoice(synth);
+  if (voice) utter.voice = voice;
+  return utter;
+}
+function stopAudio() {
+  const audio = window.__clip;
+  if (!audio) return;
+  audio.onerror = null;
+  audio.onplaying = null;
+  try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
+}
 function speak(text) {
   if (!text) return;
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  const synth = window.speechSynthesis;
+  const run = ++speakRun;
+  if (synth && (synth.speaking || synth.pending)) { try { synth.cancel(); } catch (e) {} }
+  stopAudio();
   if (!window.__clip) window.__clip = new Audio();
-  const audio = window.__clip;
-  let fellBack = false;
-  const fallback = () => {
-    if (fellBack) return;
-    fellBack = true;
-    speakSystem(text);
-  };
-  audio.onerror = fallback;
-  audio.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-US&q=" + encodeURIComponent(text);
-  const pending = audio.play();
-  if (pending) pending.catch(fallback);
+  // iPhone / iPad：系统语音离线可用，而且必须在点击手势里同步触发，否则会被系统拦掉
+  if (IS_APPLE_TOUCH && synth) {
+    let started = false;
+    const utter = makeUtterance(text, synth);
+    utter.onstart = () => { started = true; };
+    synth.speak(utter);
+    setTimeout(() => { if (!started && run === speakRun) playNetwork(text, run); }, 1500);
+    return;
+  }
+  playNetwork(text, run);
 }
-function speakSystem(text) {
-  if (!window.speechSynthesis) return;
-  const say = () => {
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    utter.rate = 0.95;
-    const voices = speechSynthesis.getVoices();
-    const names = ["Samantha", "Ava", "Allison", "Google US English", "Daniel", "Karen", "Moira", "Alex"];
-    utter.voice = names.map((name) => voices.find((voice) => voice.name.indexOf(name) >= 0 && voice.lang.toLowerCase().indexOf("en") === 0)).find(Boolean) || voices.find((voice) => voice.lang === "en-US") || null;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utter);
+function playNetwork(text, run) {
+  const audio = window.__clip;
+  const q = encodeURIComponent(text);
+  // 有道词典发音（国内可直连）；Google TTS 作为海外兜底
+  const youdao = "https://dict.youdao.com/dictvoice?type=2&audio=" + q;
+  const google = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-US&q=" + q;
+  const urls = /^zh/i.test(navigator.language || "") ? [youdao, google] : [google, youdao];
+  let i = 0;
+  let timer = 0;
+  const next = () => {
+    if (run !== speakRun) return;
+    clearTimeout(timer);
+    audio.onerror = null;
+    audio.onplaying = null;
+    if (i >= urls.length) { speakSystemText(text, run); return; }
+    const url = urls[i++];
+    let moved = false;
+    const move = () => {
+      if (moved || run !== speakRun) return;
+      moved = true;
+      clearTimeout(timer);
+      next();
+    };
+    audio.onerror = move;
+    audio.onplaying = () => clearTimeout(timer);
+    timer = setTimeout(() => { if (!moved && !(audio.currentTime > 0 && !audio.paused)) move(); }, 2600);
+    audio.src = url;
+    const pending = audio.play();
+    if (pending && pending.catch) pending.catch(move);
   };
-  if (speechSynthesis.getVoices().length) say();
-  else speechSynthesis.addEventListener("voiceschanged", say, { once: true });
+  next();
+}
+function speakSystemText(text, run) {
+  const synth = window.speechSynthesis;
+  if (!synth || run !== speakRun) return;
+  const say = () => {
+    if (run !== speakRun) return;
+    if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
+    synth.speak(makeUtterance(text, synth));
+  };
+  if (synth.getVoices().length) say();
+  else synth.addEventListener("voiceschanged", say, { once: true });
 }
 async function fetchPhonetic(query) {
   try {
