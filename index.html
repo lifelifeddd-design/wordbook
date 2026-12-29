@@ -39,7 +39,9 @@ try {
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --nav-h: 44px;
-    --tab-h: 56px;
+    --tab-h: 64px;
+    --tab-rim: 1px;
+    --tab-inset: var(--space-1);
     --tab-bottom: max(var(--space-2), var(--safe-bottom));
     --content-max: 600px;
     --tab-clearance: calc(var(--tab-h) + var(--tab-bottom) + var(--space-6));
@@ -60,7 +62,9 @@ try {
     --field-bg: #FFFFFF;
     --disabled: #6E6E73;
     --nav-bg: rgba(249, 249, 249, 0.82);
-    --tabbar-bg: rgba(249, 249, 249, 0.88);
+    --tabbar-bg: rgba(249, 249, 251, 0.84);
+    --tabbar-edge: rgba(29, 29, 31, 0.16);
+    --tabbar-glint: rgba(255, 255, 255, 0.72);
     --toast-bg: #1C1C1E;
     --toast-text: #FFFFFF;
     --toast-action: #7CC4FF;
@@ -74,7 +78,7 @@ try {
     --chevron: #86868B;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
     --shadow-panel: 0 -8px 40px rgba(0, 0, 0, 0.16);
-    --shadow-tabbar: 0 10px 30px rgba(0, 0, 0, 0.12);
+    --shadow-tabbar: 0 6px 20px rgba(0, 0, 0, 0.10);
 
     --space-1: 4px;
     --space-2: 8px;
@@ -109,7 +113,9 @@ try {
     --field-bg: #2C2C2E;
     --disabled: #98989D;
     --nav-bg: rgba(28, 28, 30, 0.82);
-    --tabbar-bg: rgba(28, 28, 30, 0.88);
+    --tabbar-bg: rgba(28, 28, 30, 0.82);
+    --tabbar-edge: rgba(255, 255, 255, 0.16);
+    --tabbar-glint: rgba(255, 255, 255, 0.13);
     --toast-bg: #3A3A3C;
     --toast-text: #FFFFFF;
     --toast-action: #64D2FF;
@@ -123,7 +129,7 @@ try {
     --chevron: #7C7C82;
     --shadow-card: none;
     --shadow-panel: 0 -8px 40px rgba(0, 0, 0, 0.55);
-    --shadow-tabbar: 0 10px 30px rgba(0, 0, 0, 0.55);
+    --shadow-tabbar: 0 6px 20px rgba(0, 0, 0, 0.42);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -431,16 +437,20 @@ try {
 
   /* ---------- Tab bar ---------- */
   .tabbar {
+    --tab-radius: calc(var(--tab-h) / 2);
     position: fixed; left: 50%; bottom: var(--tab-bottom); z-index: 40;
     transform: translateX(-50%);
     width: min(360px, calc(100% - 2 * var(--space-4))); height: var(--tab-h);
-    padding: 3px 6px; display: flex;
+    padding: var(--tab-inset); display: flex;
     background: var(--surface);
-    border: 0.5px solid var(--separator); border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-tabbar);
+    border: var(--tab-rim) solid var(--tabbar-edge); border-radius: var(--tab-radius);
+    box-shadow: inset 0 1px 0 var(--tabbar-glint), var(--shadow-tabbar);
   }
   @supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
-    .tabbar {
+    .tabbar { background: transparent; }
+    .tabbar::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      border-radius: inherit; pointer-events: none;
       background: var(--tabbar-bg);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       backdrop-filter: saturate(180%) blur(20px);
@@ -449,12 +459,13 @@ try {
   .tab {
     flex: 1 1 0; min-width: 44px; min-height: 44px;
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    border-radius: var(--radius-pill); white-space: nowrap;
+    border-radius: calc(var(--tab-radius) - var(--tab-rim) - var(--tab-inset)); white-space: nowrap;
+    transition-property: none;
     color: var(--secondary); font-size: 13px; line-height: 18px; font-weight: 500;
   }
   .tab svg { flex: none; width: 22px; height: 22px; }
   .tab[aria-selected="true"] { background: var(--blue-tint); color: var(--blue); font-weight: 600; }
-  .tab:focus-visible { outline-offset: -3px; }
+  .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
 
   /* ---------- Modal overlays, sheets, alerts ---------- */
   html.modal-open, html.modal-open body { overflow: hidden; }
