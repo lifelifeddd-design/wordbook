@@ -1,15 +1,15 @@
 /* 我的单词本 — offline cache. Bump VERSION when precached files change. */
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = "wordbook-" + VERSION;
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./icons/icon-192.png?v=6",
+  "./icons/icon-512.png?v=6",
+  "./icons/icon-maskable-512.png?v=6",
+  "./icons/apple-touch-icon.png?v=6",
+  "./icons/favicon-32.png?v=6"
 ];
 
 self.addEventListener("install", (event) => {
