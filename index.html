@@ -905,8 +905,14 @@ let speakRun = 0;
 
 function englishVoice(synth) {
   const voices = synth.getVoices();
+  // Safari may omit the quality label even when the enhanced voice is installed.
+  const tessaVoices = voices.filter((voice) =>
+    /^en[-_]/i.test(voice.lang) && /\bTessa\b/i.test(voice.name + " " + voice.voiceURI));
+  const enhancedTessa = tessaVoices.find((voice) =>
+    /enhanced|增强/i.test(voice.name + " " + voice.voiceURI));
   const names = ["Samantha", "Ava", "Allison", "Google US English", "Daniel", "Karen", "Moira", "Alex"];
-  return names.map((name) => voices.find((voice) => voice.name.indexOf(name) >= 0 && /^en/i.test(voice.lang))).find(Boolean)
+  return enhancedTessa || tessaVoices[0]
+    || names.map((name) => voices.find((voice) => voice.name.indexOf(name) >= 0 && /^en/i.test(voice.lang))).find(Boolean)
     || voices.find((voice) => /^en[-_]US/i.test(voice.lang))
     || voices.find((voice) => /^en/i.test(voice.lang))
     || null;
@@ -917,7 +923,10 @@ function makeUtterance(text, synth) {
   utter.rate = 0.95;
   utter.volume = 1;
   const voice = englishVoice(synth);
-  if (voice) utter.voice = voice;
+  if (voice) {
+    utter.voice = voice;
+    utter.lang = voice.lang;
+  }
   return utter;
 }
 function stopAudio() {
@@ -1716,6 +1725,7 @@ $("keyToggle").onclick = () => {
 load();
 applyTheme();
 setView("study", { scroll: false });
+if (isAppleTouch && window.speechSynthesis) window.speechSynthesis.getVoices();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 }
