@@ -23,8 +23,8 @@ try {
 <meta name="apple-mobile-web-app-title" content="我的单词本">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=6">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=6">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=7">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=7">
 <style>
   /* ============================================================
      Design Tokens — Apple HIG (principles & iOS conventions)
@@ -384,7 +384,8 @@ try {
   .voice-controls { display: flex; gap: var(--space-2); align-items: stretch; }
   .voice-controls select { flex: 1; min-width: 0; text-overflow: ellipsis; }
   .voice-controls button { flex: none; min-width: 56px; padding: 0 var(--space-2); border-radius: var(--radius-sm); }
-  .voice-controls button:disabled { color: var(--disabled); }
+  .voice-controls button:disabled { color: var(--disabled); background: var(--surface); }
+  .voice-service { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
   .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: var(--space-2); padding: 2px; background: var(--seg-track); border-radius: var(--radius-sm); }
   .segmented label { position: relative; display: flex; border-radius: var(--radius-xs); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -733,6 +734,16 @@ try {
               <button class="btn-tinted" id="voicePreview" type="button">试听</button>
             </div>
           </div>
+          <div class="voice-service" id="voiceService" hidden>
+            <div class="field">
+              <label for="voiceEndpoint">语音服务地址</label>
+              <input id="voiceEndpoint" type="url" placeholder="https://…/tts" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="voiceToken">语音服务访问码</label>
+              <input id="voiceToken" type="password" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
         </div>
         <p class="group-foot" id="voiceHint" aria-live="polite">音色用于朗读单词和例句。</p>
       </section>
@@ -850,6 +861,8 @@ const STORAGE_KEY = "vocabWords_v1";
 const KEY_STORAGE = "deepseekKey_v1";
 const THEME_STORAGE = "vocabTheme";
 const VOICE_STORAGE = "vocabVoice_v1";
+const NATURAL_VOICE = "azure:en-US-AvaMultilingualNeural";
+const NATURAL_AUDIO_CACHE = "wordbook-ava-v1";
 const SEED = [{"word":"flights","meaning":"航班","phonetic":"/flaɪts/"},{"word":"coworker","meaning":"同事","phonetic":"/ˈkoʊˌwɜːrkər/"},{"word":"large","meaning":"大的","phonetic":"/lɑːrdʒ/"},{"word":"bandages","meaning":"绷带","phonetic":"/ˈbændɪdʒɪz/"},{"word":"You decide","meaning":"你来决定吧","phonetic":"/juː dɪˈsaɪd/"},{"word":"finish","meaning":"完成","phonetic":"/ˈfɪnɪʃ/"},{"word":"side","meaning":"一边","phonetic":"/saɪd/"},{"word":"awesome","meaning":"太棒了","phonetic":"/ˈɔːsəm/"},{"word":"detail","meaning":"细节","phonetic":"/ˈdiːteɪl/"},{"word":"post office","meaning":"邮局","phonetic":"/ˈpoʊst ˌɔːfɪs/"},{"word":"hike","meaning":"徒步旅行","phonetic":"/haɪk/"},{"word":"plastic","meaning":"塑料","phonetic":"/ˈplæstɪk/"},{"word":"prefer","meaning":"更喜欢","phonetic":"/prɪˈfɜːr/"},{"word":"find","meaning":"找","phonetic":"/faɪnd/"},{"word":"wait in line","meaning":"排队","phonetic":"/weɪt ɪn laɪn/"},{"word":"throat","meaning":"喉咙","phonetic":"/θroʊt/"},{"word":"pound","meaning":"磅","phonetic":"/paʊnd/"},{"word":"closet","meaning":"壁橱","phonetic":"/ˈklɑːzɪt/"},{"word":"crowded","meaning":"拥挤的","phonetic":"/ˈkraʊdɪd/"},{"word":"This place","meaning":"这里","phonetic":"/ðɪs pleɪs/"},{"word":"heavy","meaning":"重的","phonetic":"/ˈhevi/"},{"word":"enough","meaning":"足够的","phonetic":"/ɪˈnʌf/"},{"word":"food items","meaning":"食品","phonetic":"/fuːd ˈaɪtəmz/"},{"word":"chef","meaning":"厨师","phonetic":"/ʃef/"},{"word":"aisle","meaning":"过道","phonetic":"/aɪl/"},{"word":"done","meaning":"完了","phonetic":"/dʌn/"},{"word":"almost","meaning":"几乎、快了","phonetic":"/ˈɔːlmoʊst/"},{"word":"area","meaning":"地区","phonetic":"/ˈeriə/"},{"word":"decide","meaning":"决定","phonetic":"/dɪˈsaɪd/"},{"word":"finally","meaning":"终于","phonetic":"/ˈfaɪnəli/"},{"word":"document","meaning":"文件","phonetic":"/ˈdɑːkjəmənt/"},{"word":"textbook","meaning":"课本","phonetic":"/ˈtekstbʊk/"},{"word":"scary","meaning":"恐怖的","phonetic":"/ˈskeri/"},{"word":"popcorn","meaning":"爆米花","phonetic":"/ˈpɑːpkɔːrn/"},{"word":"seat","meaning":"座位","phonetic":"/siːt/"},{"word":"empty","meaning":"空的","phonetic":"/ˈempti/"},{"word":"weren't","meaning":"不是","phonetic":"/ˈwɜːrənt/"},{"word":"laptop","meaning":"笔记本电脑","phonetic":"/ˈlæptɑːp/"},{"word":"dining room","meaning":"餐厅","phonetic":"/ˈdaɪnɪŋ ruːm/"},{"word":"online","meaning":"网上","phonetic":"/ˌɑːnˈlaɪn/"},{"word":"webcam","meaning":"摄像头","phonetic":"/ˈwebkæm/"},{"word":"sauce","meaning":"酱汁","phonetic":"/sɔːs/"},{"word":"pleased","meaning":"高兴","phonetic":"/pliːzd/"},{"word":"parking lot","meaning":"停车场","phonetic":"/ˈpɑːrkɪŋ lɑːt/"},{"word":"still","meaning":"仍然","phonetic":"/stɪl/"},{"word":"scarf","meaning":"围巾","phonetic":"/skɑːrf/"},{"word":"push-ups","meaning":"俯卧撑","phonetic":"/ˈpʊʃ ʌps/"},{"word":"pillow","meaning":"枕头","phonetic":"/ˈpɪloʊ/"},{"word":"useful","meaning":"有用的","phonetic":"/ˈjuːsfəl/"},{"word":"dresser","meaning":"柜子","phonetic":"/ˈdresər/"},{"word":"college","meaning":"大学","phonetic":"/ˈkɑːlɪdʒ/"},{"word":"stuff","meaning":"东西","phonetic":"/stʌf/"},{"word":"drawer","meaning":"抽屉","phonetic":"/drɔːr/"}];
 
 const $ = (id) => document.getElementById(id);
@@ -928,6 +941,61 @@ function esc(text) {
 /* ---------- Speech (iPhone: call system speech synchronously inside the tap) ---------- */
 let speakRun = 0;
 let voicePreference = localStorage.getItem(VOICE_STORAGE) || "";
+let naturalContext;
+let naturalSource;
+let naturalRequest;
+
+function naturalSettings() {
+  const token = localStorage.getItem("vocabVoiceToken") || "";
+  try {
+    const url = new URL(localStorage.getItem("vocabVoiceEndpoint") || "");
+    if (url.protocol === "https:" && !url.username && !url.password && token) return { url, token };
+  } catch (e) {}
+  return null;
+}
+
+async function playNaturalVoice(text, run, settings) {
+  const controller = new AbortController();
+  naturalRequest = controller;
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    // Resume in the tap handler, before waiting for the cache or network.
+    naturalContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const ready = naturalContext.resume().then(() => true, () => false);
+    const cache = await window.caches?.open(NATURAL_AUDIO_CACHE).catch(() => null);
+    const cacheKey = new URL("./__voice_audio__", location.href);
+    cacheKey.searchParams.set("voice", NATURAL_VOICE);
+    cacheKey.searchParams.set("text", text);
+    let response = await cache?.match(cacheKey);
+    let copy;
+    if (run !== speakRun) return;
+    if (!response) {
+      response = await fetch(settings.url, {
+        method: "POST", redirect: "error", signal: controller.signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.token },
+        body: JSON.stringify({ text })
+      });
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith("audio/mpeg")) throw new Error("Audio unavailable");
+      if (cache) copy = response.clone();
+    }
+    const buffer = await naturalContext.decodeAudioData(await response.arrayBuffer());
+    if (run !== speakRun) return;
+    if (naturalContext.state !== "running" && !(await ready)) throw new Error("Playback unavailable");
+    if (run !== speakRun) return;
+    const source = naturalContext.createBufferSource();
+    naturalSource = source;
+    source.buffer = buffer;
+    source.connect(naturalContext.destination);
+    source.onended = () => { if (naturalSource === source) naturalSource = null; };
+    source.start();
+    if (copy) await cache.put(cacheKey, copy).catch(() => {});
+  } catch (e) {
+    if (run === speakRun) toast(navigator.onLine ? "Ava 暂时无法播放，请检查语音服务设置" : "这段 Ava 朗读还未缓存，请联网后再试");
+  } finally {
+    clearTimeout(timer);
+    if (naturalRequest === controller) naturalRequest = null;
+  }
+}
 
 function availableEnglishVoices(synth) {
   return (synth?.getVoices() || []).filter((voice) => /^en(?:[-_]|$)/i.test(voice.lang));
@@ -974,8 +1042,17 @@ function speak(text, { preview = false } = {}) {
   const voices = availableEnglishVoices(synth);
   const selected = voices.some((voice) => voiceId(voice) === voicePreference);
   const run = ++speakRun;
+  naturalRequest?.abort();
+  naturalSource?.stop();
+  naturalSource = null;
   if (synth && (synth.speaking || synth.pending)) { try { synth.cancel(); } catch (e) {} }
   stopAudio();
+  if (voicePreference === NATURAL_VOICE) {
+    const settings = naturalSettings();
+    if (settings) playNaturalVoice(text, run, settings);
+    else toast("请先在设置中填写语音服务地址和访问码");
+    return;
+  }
   // Retain the synchronous user gesture for system speech on iPhone and iPad.
   if (synth && (isAppleTouch || selected || preview)) {
     let started = false;
@@ -1762,6 +1839,7 @@ function renderVoiceSettings() {
   const select = $("voiceSelect");
   const automatic = isAppleTouch ? englishVoice(voices, "") : null;
   const options = [new Option(automatic ? `自动 · ${automatic.name}` : "自动", "")];
+  options.push(new Option("自然朗读 · Ava", NATURAL_VOICE));
   for (const voice of voices) {
     const id = voiceId(voice);
     if (options.some((option) => option.value === id)) continue;
@@ -1777,14 +1855,28 @@ function renderVoiceSettings() {
   }
   select.replaceChildren(...options);
   select.value = voicePreference;
-  select.disabled = !synth || (!voices.length && !missing);
-  $("voicePreview").disabled = !synth;
+  const natural = voicePreference === NATURAL_VOICE;
+  $("voiceService").hidden = !natural;
+  $("voicePreview").disabled = natural ? !naturalSettings() : !synth;
   let hint = "音色用于朗读单词和例句，只保存在这台设备。";
   if (!synth) hint = "当前浏览器不支持选择系统音色。";
   else if (missing) hint = "浏览器未提供上次选择的音色，暂时使用自动朗读。";
   else if (!voices.length) hint = "浏览器暂未提供可选英文音色，可以试听默认语音。";
   else if (!isAppleTouch && !voicePreference) hint = "自动朗读优先用在线发音；试听使用浏览器的英文语音。";
+  if (natural) hint = naturalSettings()
+    ? "首次朗读会发送英文文本合成；已播放的音频可离线重听。"
+    : "填写已部署的语音服务地址和访问码后，即可试听 Ava。";
   if ($("voiceHint").textContent !== hint) $("voiceHint").textContent = hint;
+}
+for (const [id, key] of [["voiceEndpoint", "vocabVoiceEndpoint"], ["voiceToken", "vocabVoiceToken"]]) {
+  $(id).value = localStorage.getItem(key) || "";
+  $(id).addEventListener("input", () => {
+    localStorage.setItem(key, $(id).value.trim());
+    $("voicePreview").disabled = !naturalSettings();
+    $("voiceHint").textContent = naturalSettings()
+      ? "首次朗读会发送英文文本合成；已播放的音频可离线重听。"
+      : "填写已部署的语音服务地址和访问码后，即可试听 Ava。";
+  });
 }
 $("voiceSelect").addEventListener("change", (event) => {
   voicePreference = event.target.value;
@@ -1793,7 +1885,7 @@ $("voiceSelect").addEventListener("change", (event) => {
   renderVoiceSettings();
 });
 $("voicePreview").addEventListener("click", () => {
-  speak("Hello! This is a sample of my English voice.", { preview: true });
+  speak("Could you move your bag so I can sit here?", { preview: true });
 });
 window.speechSynthesis?.addEventListener("voiceschanged", () => {
   if (view === "settings") renderVoiceSettings();

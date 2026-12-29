@@ -1,15 +1,15 @@
 /* 我的单词本 — offline cache. Bump VERSION when precached files change. */
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = "wordbook-" + VERSION;
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png?v=6",
-  "./icons/icon-512.png?v=6",
-  "./icons/icon-maskable-512.png?v=6",
-  "./icons/apple-touch-icon.png?v=6",
-  "./icons/favicon-32.png?v=6"
+  "./icons/icon-192.png?v=7",
+  "./icons/icon-512.png?v=7",
+  "./icons/icon-maskable-512.png?v=7",
+  "./icons/apple-touch-icon.png?v=7",
+  "./icons/favicon-32.png?v=7"
 ];
 
 self.addEventListener("install", (event) => {
@@ -23,7 +23,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => /^wordbook-v\d+$/.test(key) && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,12 +48,13 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((hit) => {
+    caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(request, { ignoreSearch: true });
       if (hit) return hit;
       return fetch(request).then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          cache.put(request, copy).catch(() => {});
         }
         return response;
       });
