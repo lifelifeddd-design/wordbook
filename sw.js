@@ -1,5 +1,5 @@
-/* 我的单词本 — offline cache. Bump VERSION when the asset list changes. */
-const VERSION = "v3";
+/* 我的单词本 — offline cache. Bump VERSION when precached files change. */
+const VERSION = "v4";
 const CACHE = "wordbook-" + VERSION;
 const ASSETS = [
   "./",

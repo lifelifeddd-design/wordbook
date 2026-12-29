@@ -39,10 +39,11 @@ try {
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --nav-h: 44px;
-    --tab-h: 49px;
+    --tab-h: 56px;
+    --tab-bottom: max(var(--space-2), var(--safe-bottom));
     --content-max: 600px;
-    --tab-clearance: calc(var(--tab-h) + var(--safe-bottom) + 24px);
-    --toast-bottom: calc(var(--tab-h) + var(--safe-bottom) + 12px);
+    --tab-clearance: calc(var(--tab-h) + var(--tab-bottom) + var(--space-6));
+    --toast-bottom: calc(var(--tab-h) + var(--tab-bottom) + var(--space-3));
 
     --bg: #F2F2F7;
     --surface: #FFFFFF;
@@ -374,6 +375,10 @@ try {
   .group-card { background: var(--surface); border-radius: var(--radius-md); overflow: hidden; }
   .group-card.pad { padding: var(--space-4); }
   .group-foot { padding: 6px 4px 0; font-size: 13px; line-height: 18px; color: var(--secondary); }
+  .voice-controls { display: flex; gap: var(--space-2); align-items: stretch; }
+  .voice-controls select { flex: 1; min-width: 0; text-overflow: ellipsis; }
+  .voice-controls button { flex: none; min-width: 56px; padding: 0 var(--space-2); border-radius: var(--radius-sm); }
+  .voice-controls button:disabled { color: var(--disabled); }
   .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: var(--space-2); padding: 2px; background: var(--seg-track); border-radius: var(--radius-sm); }
   .segmented label { position: relative; display: flex; border-radius: var(--radius-xs); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -391,13 +396,13 @@ try {
 
   .field label { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--secondary); }
   .field-wrap { position: relative; }
-  .field input {
+  .field input, .field select {
     display: block; width: 100%; min-height: 48px; padding: 10px 14px;
     background: var(--field-bg); color: var(--label);
     border: 1px solid var(--border); border-radius: var(--radius-sm);
     font-size: 17px; line-height: 24px;
-    -webkit-appearance: none; appearance: none;
   }
+  .field input { -webkit-appearance: none; appearance: none; }
   .field-wrap input { padding-right: 48px; }
   .field-btn {
     position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
@@ -409,7 +414,7 @@ try {
   .field-btn[aria-pressed="true"] .eye-show { display: none; }
   .field-btn[aria-pressed="true"] .eye-hide { display: block; }
   input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
-  input:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+  input:focus, textarea:focus, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
   input[aria-invalid="true"] { border-color: var(--red); }
   .field input[readonly] { color: var(--secondary); }
 
@@ -426,24 +431,30 @@ try {
 
   /* ---------- Tab bar ---------- */
   .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    height: calc(var(--tab-h) + var(--safe-bottom));
-    padding-bottom: var(--safe-bottom);
-    display: flex; justify-content: center;
-    background: var(--tabbar-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border-top: 0.5px solid var(--separator);
+    position: fixed; left: 50%; bottom: var(--tab-bottom); z-index: 40;
+    transform: translateX(-50%);
+    width: min(360px, calc(100% - 2 * var(--space-4))); height: var(--tab-h);
+    padding: 3px 6px; display: flex;
+    background: var(--surface);
+    border: 0.5px solid var(--separator); border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-tabbar);
+  }
+  @supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+    .tabbar {
+      background: var(--tabbar-bg);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
   }
   .tab {
-    flex: 1 1 0; min-width: 44px; max-width: 200px; min-height: var(--tab-h);
-    padding: 4px 0 2px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: var(--secondary); font-size: 11px; line-height: 13px; font-weight: 500; letter-spacing: 0.01em;
+    flex: 1 1 0; min-width: 44px; min-height: 44px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: var(--radius-pill); white-space: nowrap;
+    color: var(--secondary); font-size: 13px; line-height: 18px; font-weight: 500;
   }
-  .tab svg { width: 25px; height: 25px; }
-  .tab[aria-selected="true"] { color: var(--blue); }
-  .tab:focus-visible { outline-offset: -4px; border-radius: var(--radius-md); }
+  .tab svg { flex: none; width: 22px; height: 22px; }
+  .tab[aria-selected="true"] { background: var(--blue-tint); color: var(--blue); font-weight: 600; }
+  .tab:focus-visible { outline-offset: -3px; }
 
   /* ---------- Modal overlays, sheets, alerts ---------- */
   html.modal-open, html.modal-open body { overflow: hidden; }
@@ -546,20 +557,7 @@ try {
 
   /* ---------- Tablet / desktop (Fluent 2 large breakpoint: 640px) ---------- */
   @media (min-width: 640px) {
-    :root { --tab-clearance: 104px; --toast-bottom: 88px; }
-    .tabbar {
-      left: 50%; right: auto; bottom: 16px; transform: translateX(-50%);
-      width: min(360px, calc(100% - 32px)); height: 56px; padding: 0 6px;
-      border: 0.5px solid var(--separator); border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-tabbar);
-    }
-    .tab {
-      flex-direction: row; gap: 6px; min-height: 48px; padding: 0 12px;
-      border-radius: var(--radius-pill); font-size: 13px; line-height: 18px;
-    }
-    .tab svg { width: 22px; height: 22px; }
-    .tab[aria-selected="true"] { background: var(--blue-tint); }
-    .tab:focus-visible { border-radius: var(--radius-pill); outline-offset: -3px; }
+    :root { --tab-bottom: max(var(--space-4), var(--safe-bottom)); }
     .alpha-scroller { flex-wrap: wrap; overflow: visible; margin: 0 0 var(--space-1); padding: 4px 0 12px; }
     .overlay { align-items: center; padding: 32px 20px; }
     .sheet-panel { max-height: min(720px, 100%); padding-top: 0; border-radius: var(--radius-sheet); }
@@ -712,6 +710,21 @@ try {
         </div>
         <p class="group-foot">「自动」跟随系统外观。</p>
       </section>
+      <section class="group" aria-labelledby="settings-speech">
+        <h2 class="group-title" id="settings-speech">朗读</h2>
+        <div class="group-card pad">
+          <div class="field">
+            <label for="voiceSelect">英文音色</label>
+            <div class="voice-controls">
+              <select id="voiceSelect" aria-describedby="voiceHint">
+                <option value="">自动</option>
+              </select>
+              <button class="btn-tinted" id="voicePreview" type="button">试听</button>
+            </div>
+          </div>
+        </div>
+        <p class="group-foot" id="voiceHint" aria-live="polite">音色用于朗读单词和例句。</p>
+      </section>
       <section class="group" aria-labelledby="settings-key">
         <h2 class="group-title" id="settings-key">造句</h2>
         <div class="group-card pad">
@@ -825,6 +838,7 @@ try {
 const STORAGE_KEY = "vocabWords_v1";
 const KEY_STORAGE = "deepseekKey_v1";
 const THEME_STORAGE = "vocabTheme";
+const VOICE_STORAGE = "vocabVoice_v1";
 const SEED = [{"word":"flights","meaning":"航班","phonetic":"/flaɪts/"},{"word":"coworker","meaning":"同事","phonetic":"/ˈkoʊˌwɜːrkər/"},{"word":"large","meaning":"大的","phonetic":"/lɑːrdʒ/"},{"word":"bandages","meaning":"绷带","phonetic":"/ˈbændɪdʒɪz/"},{"word":"You decide","meaning":"你来决定吧","phonetic":"/juː dɪˈsaɪd/"},{"word":"finish","meaning":"完成","phonetic":"/ˈfɪnɪʃ/"},{"word":"side","meaning":"一边","phonetic":"/saɪd/"},{"word":"awesome","meaning":"太棒了","phonetic":"/ˈɔːsəm/"},{"word":"detail","meaning":"细节","phonetic":"/ˈdiːteɪl/"},{"word":"post office","meaning":"邮局","phonetic":"/ˈpoʊst ˌɔːfɪs/"},{"word":"hike","meaning":"徒步旅行","phonetic":"/haɪk/"},{"word":"plastic","meaning":"塑料","phonetic":"/ˈplæstɪk/"},{"word":"prefer","meaning":"更喜欢","phonetic":"/prɪˈfɜːr/"},{"word":"find","meaning":"找","phonetic":"/faɪnd/"},{"word":"wait in line","meaning":"排队","phonetic":"/weɪt ɪn laɪn/"},{"word":"throat","meaning":"喉咙","phonetic":"/θroʊt/"},{"word":"pound","meaning":"磅","phonetic":"/paʊnd/"},{"word":"closet","meaning":"壁橱","phonetic":"/ˈklɑːzɪt/"},{"word":"crowded","meaning":"拥挤的","phonetic":"/ˈkraʊdɪd/"},{"word":"This place","meaning":"这里","phonetic":"/ðɪs pleɪs/"},{"word":"heavy","meaning":"重的","phonetic":"/ˈhevi/"},{"word":"enough","meaning":"足够的","phonetic":"/ɪˈnʌf/"},{"word":"food items","meaning":"食品","phonetic":"/fuːd ˈaɪtəmz/"},{"word":"chef","meaning":"厨师","phonetic":"/ʃef/"},{"word":"aisle","meaning":"过道","phonetic":"/aɪl/"},{"word":"done","meaning":"完了","phonetic":"/dʌn/"},{"word":"almost","meaning":"几乎、快了","phonetic":"/ˈɔːlmoʊst/"},{"word":"area","meaning":"地区","phonetic":"/ˈeriə/"},{"word":"decide","meaning":"决定","phonetic":"/dɪˈsaɪd/"},{"word":"finally","meaning":"终于","phonetic":"/ˈfaɪnəli/"},{"word":"document","meaning":"文件","phonetic":"/ˈdɑːkjəmənt/"},{"word":"textbook","meaning":"课本","phonetic":"/ˈtekstbʊk/"},{"word":"scary","meaning":"恐怖的","phonetic":"/ˈskeri/"},{"word":"popcorn","meaning":"爆米花","phonetic":"/ˈpɑːpkɔːrn/"},{"word":"seat","meaning":"座位","phonetic":"/siːt/"},{"word":"empty","meaning":"空的","phonetic":"/ˈempti/"},{"word":"weren't","meaning":"不是","phonetic":"/ˈwɜːrənt/"},{"word":"laptop","meaning":"笔记本电脑","phonetic":"/ˈlæptɑːp/"},{"word":"dining room","meaning":"餐厅","phonetic":"/ˈdaɪnɪŋ ruːm/"},{"word":"online","meaning":"网上","phonetic":"/ˌɑːnˈlaɪn/"},{"word":"webcam","meaning":"摄像头","phonetic":"/ˈwebkæm/"},{"word":"sauce","meaning":"酱汁","phonetic":"/sɔːs/"},{"word":"pleased","meaning":"高兴","phonetic":"/pliːzd/"},{"word":"parking lot","meaning":"停车场","phonetic":"/ˈpɑːrkɪŋ lɑːt/"},{"word":"still","meaning":"仍然","phonetic":"/stɪl/"},{"word":"scarf","meaning":"围巾","phonetic":"/skɑːrf/"},{"word":"push-ups","meaning":"俯卧撑","phonetic":"/ˈpʊʃ ʌps/"},{"word":"pillow","meaning":"枕头","phonetic":"/ˈpɪloʊ/"},{"word":"useful","meaning":"有用的","phonetic":"/ˈjuːsfəl/"},{"word":"dresser","meaning":"柜子","phonetic":"/ˈdresər/"},{"word":"college","meaning":"大学","phonetic":"/ˈkɑːlɪdʒ/"},{"word":"stuff","meaning":"东西","phonetic":"/stʌf/"},{"word":"drawer","meaning":"抽屉","phonetic":"/drɔːr/"}];
 
 const $ = (id) => document.getElementById(id);
@@ -902,27 +916,34 @@ function esc(text) {
 
 /* ---------- Speech (iPhone: call system speech synchronously inside the tap) ---------- */
 let speakRun = 0;
+let voicePreference = localStorage.getItem(VOICE_STORAGE) || "";
 
-function englishVoice(synth) {
-  const voices = synth.getVoices();
+function availableEnglishVoices(synth) {
+  return (synth?.getVoices() || []).filter((voice) => /^en(?:[-_]|$)/i.test(voice.lang));
+}
+function voiceId(voice) {
+  return voice.voiceURI || `${voice.name} (${voice.lang})`;
+}
+function englishVoice(voices, preference = voicePreference) {
+  const selected = voices.find((voice) => voiceId(voice) === preference);
+  if (selected) return selected;
   // Safari may omit the quality label even when the enhanced voice is installed.
   const tessaVoices = voices.filter((voice) =>
-    /^en[-_]/i.test(voice.lang) && /\bTessa\b/i.test(voice.name + " " + voice.voiceURI));
+    /\bTessa\b/i.test(voice.name + " " + voice.voiceURI));
   const enhancedTessa = tessaVoices.find((voice) =>
     /enhanced|增强/i.test(voice.name + " " + voice.voiceURI));
   const names = ["Samantha", "Ava", "Allison", "Google US English", "Daniel", "Karen", "Moira", "Alex"];
   return enhancedTessa || tessaVoices[0]
-    || names.map((name) => voices.find((voice) => voice.name.indexOf(name) >= 0 && /^en/i.test(voice.lang))).find(Boolean)
+    || names.map((name) => voices.find((voice) => voice.name.includes(name))).find(Boolean)
     || voices.find((voice) => /^en[-_]US/i.test(voice.lang))
-    || voices.find((voice) => /^en/i.test(voice.lang))
+    || voices[0]
     || null;
 }
-function makeUtterance(text, synth) {
+function makeUtterance(text, voice) {
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "en-US";
   utter.rate = 0.95;
   utter.volume = 1;
-  const voice = englishVoice(synth);
   if (voice) {
     utter.voice = voice;
     utter.lang = voice.lang;
@@ -936,25 +957,39 @@ function stopAudio() {
   audio.onplaying = null;
   try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
 }
-function speak(text) {
+function speak(text, { preview = false } = {}) {
   if (!text) return;
   const synth = window.speechSynthesis;
+  const voices = availableEnglishVoices(synth);
+  const selected = voices.some((voice) => voiceId(voice) === voicePreference);
   const run = ++speakRun;
   if (synth && (synth.speaking || synth.pending)) { try { synth.cancel(); } catch (e) {} }
   stopAudio();
-  if (!window.__clip) window.__clip = new Audio();
-  // iPhone / iPad：系统语音离线可用，而且必须在点击手势里同步触发，否则会被系统拦掉
-  if (isAppleTouch && synth) {
+  // Retain the synchronous user gesture for system speech on iPhone and iPad.
+  if (synth && (isAppleTouch || selected || preview)) {
     let started = false;
-    const utter = makeUtterance(text, synth);
+    const utter = makeUtterance(text, englishVoice(voices));
     utter.onstart = () => { started = true; };
+    if (preview) {
+      utter.onerror = () => {
+        if (run === speakRun) toast("这个音色暂时无法试听");
+      };
+      synth.speak(utter);
+      return;
+    }
     synth.speak(utter);
-    setTimeout(() => { if (!started && run === speakRun) playNetwork(text, run); }, 1500);
+    setTimeout(() => {
+      if (!started && run === speakRun) {
+        synth.cancel();
+        playNetwork(text, run);
+      }
+    }, 1500);
     return;
   }
   playNetwork(text, run);
 }
 function playNetwork(text, run) {
+  if (!window.__clip) window.__clip = new Audio();
   const audio = window.__clip;
   const q = encodeURIComponent(text);
   // 有道词典发音（国内可直连）；Google TTS 作为海外兜底
@@ -992,7 +1027,7 @@ function speakSystemText(text, run) {
   const say = () => {
     if (run !== speakRun) return;
     if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
-    synth.speak(makeUtterance(text, synth));
+    synth.speak(makeUtterance(text, englishVoice(availableEnglishVoices(synth))));
   };
   if (synth.getVoices().length) say();
   else synth.addEventListener("voiceschanged", say, { once: true });
@@ -1115,6 +1150,7 @@ function setView(next, options = {}) {
   });
   if (next === "study") renderCard();
   else if (next === "index") renderIndex();
+  else if (next === "settings") renderVoiceSettings();
   if (options.scroll !== false) window.scrollTo(0, 0);
   updateNavScrolled();
 }
@@ -1708,7 +1744,50 @@ $("sheetPrimary").onclick = async () => {
   toast("已导入 " + words.length + " 个单词");
 };
 
-/* ---------- Settings: key ---------- */
+/* ---------- Settings ---------- */
+function renderVoiceSettings() {
+  const synth = window.speechSynthesis;
+  const voices = availableEnglishVoices(synth);
+  const select = $("voiceSelect");
+  const automatic = isAppleTouch ? englishVoice(voices, "") : null;
+  const options = [new Option(automatic ? `自动 · ${automatic.name}` : "自动", "")];
+  for (const voice of voices) {
+    const id = voiceId(voice);
+    if (options.some((option) => option.value === id)) continue;
+    const enhanced = /enhanced|增强/i.test(voice.voiceURI) && !/enhanced|增强/i.test(voice.name);
+    const name = enhanced ? `${voice.name}（增强音质）` : voice.name;
+    options.push(new Option(`${name} · ${voice.lang}`, id));
+  }
+  const missing = voicePreference && !options.some((option) => option.value === voicePreference);
+  if (missing) {
+    const unavailable = new Option("上次选择的音色不可用", voicePreference);
+    unavailable.disabled = true;
+    options.push(unavailable);
+  }
+  select.replaceChildren(...options);
+  select.value = voicePreference;
+  select.disabled = !synth || (!voices.length && !missing);
+  $("voicePreview").disabled = !synth;
+  let hint = "音色用于朗读单词和例句，只保存在这台设备。";
+  if (!synth) hint = "当前浏览器不支持选择系统音色。";
+  else if (missing) hint = "浏览器未提供上次选择的音色，暂时使用自动朗读。";
+  else if (!voices.length) hint = "浏览器暂未提供可选英文音色，可以试听默认语音。";
+  else if (!isAppleTouch && !voicePreference) hint = "自动朗读优先用在线发音；试听使用浏览器的英文语音。";
+  if ($("voiceHint").textContent !== hint) $("voiceHint").textContent = hint;
+}
+$("voiceSelect").addEventListener("change", (event) => {
+  voicePreference = event.target.value;
+  if (voicePreference) localStorage.setItem(VOICE_STORAGE, voicePreference);
+  else localStorage.removeItem(VOICE_STORAGE);
+  renderVoiceSettings();
+});
+$("voicePreview").addEventListener("click", () => {
+  speak("Hello! This is a sample of my English voice.", { preview: true });
+});
+window.speechSynthesis?.addEventListener("voiceschanged", () => {
+  if (view === "settings") renderVoiceSettings();
+});
+
 $("keyInput").value = localStorage.getItem(KEY_STORAGE) || "";
 $("keyInput").addEventListener("input", () => {
   localStorage.setItem(KEY_STORAGE, $("keyInput").value.trim());
