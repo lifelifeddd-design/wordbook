@@ -1,16 +1,13 @@
 /* 我的单词本 — offline cache. Bump VERSION when the asset list changes. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "wordbook-" + VERSION;
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./fonts/newsreader-400-latin.woff2",
-  "./fonts/newsreader-400-latin-ext.woff2",
-  "./fonts/newsreader-400-italic-latin.woff2",
-  "./fonts/newsreader-400-italic-latin-ext.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png"
 ];
